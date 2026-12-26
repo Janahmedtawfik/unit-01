@@ -1,0 +1,253 @@
+:root {
+  --bg: #0b0b0b;
+  --text: #ece8e1;
+  --muted: #a8a39b;
+  --copper: #cf9068;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--bg); color-scheme: dark; }
+
+body {
+  font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ---------- Scroll scene ---------- */
+
+.scene {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* A 9:16 box, the same shape as the video, as big as fits the screen */
+.stage {
+  --w: min(100vw, 100svh * 9 / 16);
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 16 / 9);
+}
+
+.scene .stage {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% - var(--w) * 8 / 9);
+}
+
+/* Fade all four edges into the page so no rectangle shows */
+.stage canvas,
+.stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 31%, #000 69%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 85%, transparent 99%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 31%, #000 69%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 85%, transparent 99%);
+  mask-composite: intersect;
+}
+
+/* ---------- Part labels ---------- */
+
+.labels {
+  --col: 77; /* where the label text starts, in % of the stage width */
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  container-type: inline-size;
+}
+
+.labels.on { opacity: 1; }
+
+.labels li {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: clamp(0.8125rem, 0.5rem + 1vw, 1rem);
+  white-space: nowrap;
+}
+
+.labels li::before {
+  content: '';
+  width: calc((var(--col) - var(--x)) * 1cqw);
+  height: 1px;
+  background: var(--copper);
+}
+
+/* small dot where the line touches the part */
+.labels li::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--copper);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: absolute;
+  inset: max(2rem, 6svh) 1.25rem auto;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(3.75rem, 19vw, 7.5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.hero p {
+  margin-top: 0.75rem;
+  font-size: clamp(1.125rem, 4.8vw, 1.625rem);
+  color: var(--muted);
+}
+
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(1.5rem, 4svh);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hint::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 2.5rem;
+  margin: 0.5rem auto 0;
+  background: var(--copper);
+  animation: hint 1.8s ease-in-out infinite;
+}
+
+@keyframes hint {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+.loader {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 7.5rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: right;
+  transition: opacity 0.4s;
+}
+
+.loader.done { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+
+.loader-bar {
+  display: block;
+  height: 1px;
+  margin-top: 0.375rem;
+  background: var(--copper);
+  transform: scaleX(var(--loaded, 0));
+  transform-origin: left;
+}
+
+/* ---------- Ending + footer ---------- */
+
+.ending {
+  min-height: 80svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  padding: 6rem 1.25rem;
+  text-align: center;
+}
+
+h2 {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 10vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.button {
+  display: inline-block;
+  padding: 1rem 1.75rem;
+  border-radius: 999px;
+  background: var(--copper);
+  color: #170d07;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.button:hover { background: #e3a67e; }
+.button:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+
+footer {
+  padding: 2rem 1.25rem 2.5rem;
+  border-top: 1px solid #222;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ---------- Reduced motion: two still pictures ---------- */
+
+.still { display: none; }
+.static .scene .stage,
+.static .hint,
+.static .loader { display: none; }
+.static .scene { height: auto; padding: 4rem 1.25rem 0; }
+.static .hero { position: static; }
+.static .still { display: flex; flex-wrap: wrap; justify-content: center; }
+.static .still .stage { --w: min(100vw, 30rem); }
+
+/* ---------- Recording mode (?record=1) ---------- */
+
+.record .hint,
+.record .loader { display: none; }
+.record { scrollbar-width: none; }
+.record::-webkit-scrollbar { display: none; }
+
+/* ---------- Bigger screens ---------- */
+
+@media (min-width: 36rem) and (min-aspect-ratio: 1/1) {
+  .hero {
+    inset: 50% auto auto 6vw;
+    translate: 0 -50%;
+    text-align: left;
+  }
+  h1 { font-size: clamp(3.5rem, 9vw, 9rem); }
+  .static .hero { translate: none; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint::after { animation: none; }
+  .labels, .loader, .button { transition: none; }
+}
