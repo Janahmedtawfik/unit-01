@@ -1,0 +1,5 @@
+node_modules/
+dist/
+speaker.mp4
+.frames-tmp/
+screenshots/
